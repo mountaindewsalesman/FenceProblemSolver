@@ -1,0 +1,24 @@
+Solving erich freidman math perimeter fence game
+
+
+Data structure: 
+We have segments, consisting of two nodes. 
+We have a dictionary of nodes. Segments have ID's. Each segment has two nodes, and each node has a key of (segment ID).1 or 2, depending on which node it is. 
+Nodes have properties of a position vector, velocity vector, and force vector, as well as the object they are currently "joined" to. 
+Many different things will apply force to our nodes in a single physics step, and the forces are additive. To prevent instability, increase dampening and increase node mass. 
+If they are joined to another node, they inherit the position, velocity, and forces on that node. If we try to affect the force of a node which is connected to another node, we instead go to affect the other node. 
+
+
+Nodes can also be connected to another segement, denoted as it's ID. 
+
+so we model the segments as springs, according to hooks law. 
+Every timestep, we 
+1. Generate forces. We do this according to a few factors. 
+  a. use hooke's law to keep each spring of equal length
+  b. apply a "pressure" to polygons to try and get them at exactly area 1. This is done by:
+     - splitting segments that nodes lie on into smaller segments
+     - Using the shapley library to pass all segments into smaller polygons
+     - Use hooke's law again, but this time with the pressure; Depending on it's length and the amount by hooke's, apply a perpendicular force out of the polygon on each segment. 
+2. distribute forces for nodes on segments
+  a. make sure we edit a fresh dict of nodes, rather than the current one, to avoid ordering inconsistency. 
+  b. 
