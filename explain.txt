@@ -4,10 +4,8 @@ Solving erich freidman math perimeter fence game
 Data structure: 
 We have segments, consisting of two nodes. 
 We have a dictionary of nodes. Segments have ID's. Each segment has two nodes, and each node has a key of (segment ID).1 or 2, depending on which node it is. 
-Nodes have properties of a position vector, velocity vector, and force vector, as well as the object they are currently "joined" to. 
-Many different things will apply force to our nodes in a single physics step, and the forces are additive. To prevent instability, increase dampening and increase node mass. 
-If they are joined to another node, they inherit the position, velocity, and forces on that node. If we try to affect the force of a node which is connected to another node, we instead go to affect the other node. 
-
+Nodes have properties of a position vector, velocity, and force vector, as well as the object they are currently "joined" to. 
+they can be joined to segments. If we have AB and CD, with A on CD and C on AB, A and C are essentially the same node, and ABCD forms a "hinge", two segments connected end-to-end. The simulation should work this out without producing overlaps, but even if not overlaps are allowed in the game. 
 
 Nodes can also be connected to another segement, denoted as it's ID. 
 
@@ -19,6 +17,21 @@ Every timestep, we
      - splitting segments that nodes lie on into smaller segments
      - Using the shapley library to pass all segments into smaller polygons
      - Use hooke's law again, but this time with the pressure; Depending on it's length and the amount by hooke's, apply a perpendicular force out of the polygon on each segment. 
+     - the direction can be determined by forcing shapley to use a specific winding order, seeing which order it lists the nodes in the polygon, and then taking the normal of that will always face on way. 
+  b. based purley on previous gradual error, there is likley to be some nodes not exactly on their segments. Generate a force pushing the node perpendicularly towards its segment, proportional to it's distance. (hookes law)
 2. distribute forces for nodes on segments
   a. make sure we edit a fresh dict of nodes, rather than the current one, to avoid ordering inconsistency. 
-  b. 
+  b. for each node which is on a segment, break it's force into a part perpendicular and a part parallel to the segment. LERP the perpendicular part and apply it to the end-nodes of the segment; apply the parallel part to the node itself. Do this for every node which is on a segment. 
+  c. As a final pass, the segment and the node that lies on it are now probably moving somewhat perpendicular to each other, which is clearly wrong. Take the LERP of the forces of the two endpoints of the segment, and add it to the force of the node, so however they move (including the horizontal motion) the node will remain in a similar spot, just pushed around by the parallel part. 
+3. Apply forces 
+  a. If two segments are close enough and are hinging on each other, we average their two forces and coalese their position for this step. 
+  b. update velocity based on forces. 
+4. Solving falling off segments and "jumping"
+  a. If a node no longer lies on the segment it is attached to, do the following:
+   - check surrounding segments. If there is a segment closer than its original parent, "jump" to that one. that one is the new parent. 
+   - otherwise, snap it to the end. Check the part of it's velocity parallel to the segment; if it is still trying to force it "off" the segment, set it to zero. 
+5. randomness
+  a. to encourage complex and novel structures to form, we should try and add randomness to each step, especially in the beginning before it converges.
+   - every step, apply a small random velocity to each node as "temperature"
+   - node hopping isn't a fixed threshold; the probability a node will hop is based on how much it will increase total area. rarely do ones that decrease, but still do. 
+   - generate random layouts and perform multiple runs starting from them.
