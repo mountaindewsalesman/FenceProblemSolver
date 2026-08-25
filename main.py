@@ -337,7 +337,7 @@ def render(zoom, spacing = 0.5):
     fpsText = font.render(f"FPS: {fps:.2f}", True, "black")
     tpsText = font.render(f"TPS: {tps:.2f}", True, "black")
     screen.blit(fpsText, (10, 10))
-    screen.blit(tpsText, (140, 10))a
+    screen.blit(tpsText, (140, 10))
     screen.blit(areaText, (10, 40))
 
 
